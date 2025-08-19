@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,8 @@ Route::get('/forgot-password', [UserController::class, 'showForgotForm'])->name(
 Route::post('/forgot-password', [UserController::class, 'sendResetLink'])->name('password.email');
 
 Route::post('/logout', [UserController::class, 'logout'])->name('logout');
+
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 /**
 * Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

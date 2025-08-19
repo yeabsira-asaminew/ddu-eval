@@ -8,8 +8,6 @@
     <meta content="Yeabsira A." name="Developer" />
     <link rel="shortcut icon" href="{{ asset('assets/favicon/favicon.ico') }}">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/login.css') }}">
-    <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
 
     <!-- Styles / Scripts -->
     <link rel="stylesheet"
@@ -17,6 +15,14 @@
 
     @vite(['resources/css/sb-admin-2.min.css', 
     'resources/css/vendor/fontawesome-free/css/all.min.css'])
+
+     @vite(['resources/css/sb-admin-2.min.css', 
+ 'resources/css/vendor/fontawesome-free/css/all.min.css', 
+ 'resources/js/app.js',
+  'resources/js/sb-admin-2.min.js', 
+ 'resources/js/vendor/jquery.min.js', 
+ 'resources/js/vendor/bootstrap.bundle.min.js',
+  'resources/js/vendor/jquery.easing.min.js'])
 
 </head>
 
@@ -75,12 +81,7 @@
         </div>
     </div>
 
- @vite(['resources/css/sb-admin-2.min.css', 
- 'resources/css/vendor/fontawesome-free/css/all.min.css', 
- 'resources/js/app.js', 'resources/js/sb-admin-2.min.js', 
- 'resources/js/vendor/jquery.min.js', 
- 'resources/js/vendor/bootstrap.bundle.min.js',
-  'resources/js/vendor/jquery.easing.min.js'])
+
 
    
 
