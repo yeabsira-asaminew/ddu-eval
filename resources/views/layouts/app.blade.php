@@ -13,16 +13,10 @@
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
 
-    @vite(['resources/css/sb-admin-2.min.css', 
-    'resources/css/vendor/fontawesome-free/css/all.min.css'])
+    <!-- FontAwesome -->
+    <link href="{{ asset('assets/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
+    @vite(['resources/css/sb-admin-2.min.css'])
 
-     @vite(['resources/css/sb-admin-2.min.css', 
- 'resources/css/vendor/fontawesome-free/css/all.min.css', 
- 'resources/js/app.js',
-  'resources/js/sb-admin-2.min.js', 
- 'resources/js/vendor/jquery.min.js', 
- 'resources/js/vendor/bootstrap.bundle.min.js',
-  'resources/js/vendor/jquery.easing.min.js'])
 
 </head>
 
@@ -75,7 +69,12 @@
                 <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                    <a class="btn btn-primary" href="login.html">Logout</a>
+
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-primary">Logout</button>
+                    </form>
+
                 </div>
             </div>
         </div>
@@ -83,7 +82,14 @@
 
 
 
-   
+
+    @vite(['resources/js/app.js'])
+
+    <!-- Vendor JS -->
+    <script src="{{ asset('assets/vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+    <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
 
     @stack('scripts')
 </body>

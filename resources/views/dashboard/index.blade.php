@@ -328,9 +328,9 @@
    
 @push('scripts')
     <!-- Page level plugins -->
-    <script src="{{ asset('resources/vendor/chart.js/Chart.min.js') }}"></script>
+    <script src="{{ asset('assets/vendor/chart.js/Chart.min.js') }}"></script>
     
     <!-- Page level custom scripts -->
-    <script src="{{ asset('resources/js/demo/chart-area-demo.js') }}"></script>
-    <script src="{{ asset('resources/js/demo/chart-pie-demo.js') }}"></script>
+    <script src="{{ asset('assets/js/demo/chart-area-demo.js') }}"></script>
+    <script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}"></script>
 @endpush

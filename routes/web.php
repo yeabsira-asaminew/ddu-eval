@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AttendanceSettingController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [UserController::class, 'showLogin'])->name('show.login');
@@ -13,10 +17,23 @@ Route::post('/forgot-password', [UserController::class, 'sendResetLink'])->name(
 Route::post('/logout', [UserController::class, 'logout'])->name('logout');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::resource('employees', EmployeeController::class);
 
-/**
-* Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('employees/restore/{id}', [EmployeeController::class, 'restore'])->name('employees.restore');
+Route::delete('employees/force-delete/{id}', [EmployeeController::class, 'forceDelete'])->name('employees.force-delete');
 
-* Route::get('/members/create', [GymMemberController::class, 'create'])->name('gym_members.create');
-* Route::post('/members', [GymMemberController::class, 'store'])->name('gym_members.store');
-**/
+Route::post('/employees/{id}/generate-qr', [EmployeeController::class, 'generateQrCode'])->name('employees.generateQr');
+
+Route::get('/attendance/scan', [AttendanceController::class, 'scan'])->name('attendance.scan');
+Route::post('/attendance/process-scan', [AttendanceController::class, 'processScan'])->name('attendance.process-scan');
+Route::get('/attendance/report', [AttendanceController::class, 'report'])->name('attendance.report');
+
+Route::get('/employees/{id}', [EmployeeController::class, 'show'])->name('employees.show');
+Route::post('/employees/{id}/attendance-summary', [EmployeeController::class, 'fetchAttendanceSummary'])->name('employees.attendance.summary');
+
+Route::get('/attendance/scan', [AttendanceController::class, 'scan'])->name('attendance.scan');
+Route::post('/attendance/store', [AttendanceController::class, 'store'])->name('attendance.store');
+
+Route::get('/attendance/settings', [AttendanceSettingController::class, 'index'])->name('attendance.settings');
+Route::post('/attendance/settings', [AttendanceSettingController::class, 'update'])->name('attendance.settings.update');
+

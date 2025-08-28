@@ -5,7 +5,7 @@
                 Copyright &copy; {{ date('Y') }}.
                 Developed by 
                 <a href="https://www.linkedin.com/in/yeabsira-asaminew/" target="_blank" class="text-decoration-none">
-                    Yeabsira Asaminew
+                    BetirTech
                 </a>
             </span>
         </div>
