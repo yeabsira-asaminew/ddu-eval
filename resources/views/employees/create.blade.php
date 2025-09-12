@@ -3,318 +3,250 @@
 @section('title', 'Add New Employee')
 
 @section('content')
+
+    @push('css')
+        @vite(['resources/css/drop'])
+    @endpush
+
+    @stack('css')
     <div class="container-fluid">
         <!-- Page Heading -->
         <div class="d-sm-flex align-items-center justify-content-between mb-4">
             <h1 class="h3 mb-0 text-gray-800">Add New Employee</h1>
-            <a href="{{ route('employees.index') }}" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
-                <i class="fas fa-arrow-left fa-sm text-white-50"></i> Back to List
+            <a href="{{ route('employees.index') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to List
             </a>
         </div>
 
         <!-- Form Card -->
         <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Employee Information</h6>
+            <div class="card-header py-3 bg-primary">
+                <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-user-plus mr-2"></i>Employee Information</h6>
             </div>
             <div class="card-body">
 
                 @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
-                </div>
-            @endif
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle"></i> {{ session('success') }}
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    </div>
+                @endif
 
                 @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
-                    <button type="button" class="close" data-dismiss="alert">&times;</button>
-                </div>
-            @endif
-
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    </div>
+                @endif
 
                 <form action="{{ route('employees.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
-                    <!-- Personal Information Section -->
-                    <div class="row">
+                    <!-- Personal Information -->
+                    <div class="row mb-3">
                         <div class="col-lg-12">
-                            <div class="form-section-title mb-4">
-                                <h5 class="text-primary"><i class="fas fa-user-circle mr-2"></i>Personal Information</h5>
-                                <hr>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="icon-container me-2">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <h6 class="m-0 fw-bold text-primary">Personal Information</h6>
                             </div>
+                            <hr class="mt-1 mb-3">
                         </div>
-                    </div>
 
-                    <div class="row">
+                        <!-- First Name -->
                         <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="first_name" class="font-weight-bold">First Name <span
+                            <div class="form-group mb-3">
+                                <label for="first_name" class="form-label fw-semibold text-dark small">First Name <span
                                         class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('first_name') is-invalid @enderror"
-                                    id="first_name" name="first_name" value="{{ old('first_name') }}"
-                                    placeholder="Enter first name" required>
-                                @error('first_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <input type="text" class="form-control form-control-sm" id="first_name" name="first_name"
+                                    value="" placeholder="Enter first name" required>
                             </div>
                         </div>
 
+                        <!-- Middle Name -->
                         <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="middle_name" class="font-weight-bold">Middle Name <span
+                            <div class="form-group mb-3">
+                                <label for="middle_name" class="form-label fw-semibold text-dark small">Middle Name <span
                                         class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('middle_name') is-invalid @enderror"
-                                    id="middle_name" name="middle_name" value="{{ old('middle_name') }}"
-                                    placeholder="Enter middle name" required>
-                                @error('middle_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <input type="text" class="form-control form-control-sm" id="middle_name"
+                                    name="middle_name" value="" placeholder="Enter middle name" required>
                             </div>
                         </div>
 
+                        <!-- Last Name -->
                         <div class="col-md-4">
-                            <div class="form-group">
-                                <label for="last_name" class="font-weight-bold">Last Name <span
+                            <div class="form-group mb-3">
+                                <label for="last_name" class="form-label fw-semibold text-dark small">Last Name <span
                                         class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('last_name') is-invalid @enderror"
-                                    id="last_name" name="last_name" value="{{ old('last_name') }}"
-                                    placeholder="Enter last name" required>
-                                @error('last_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <input type="text" class="form-control form-control-sm" id="last_name" name="last_name"
+                                    value="" placeholder="Enter last name" required>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="row">
+                        <!-- Gender -->
                         <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="gender" class="font-weight-bold">Gender <span
+                            <div class="form-group mb-3">
+                                <label for="gender" class="form-label fw-semibold text-dark small">Gender <span
                                         class="text-danger">*</span></label>
-                                <select class="form-control @error('gender') is-invalid @enderror" id="gender"
-                                    name="gender" required>
+                                <select class="form-control form-control-sm" id="gender" name="gender" required>
                                     <option value="">Select Gender</option>
-                                    <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>Male</option>
-                                    <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>Female
-                                    </option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
                                 </select>
-                                @error('gender')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
                             </div>
                         </div>
 
+                        <!-- Date of Birth -->
                         <div class="col-md-3">
-                            <div class="form-group">
-                                <label for="date_of_birth" class="font-weight-bold">Date of Birth <span
-                                        class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror"
-                                    id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth') }}" required>
-                                @error('date_of_birth')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="photo" class="font-weight-bold">Profile Photo</label>
-                                <div class="custom-file">
-                                    <input type="file" class="custom-file-input @error('photo') is-invalid @enderror"
-                                        id="photo" name="photo" accept="image/*">
-                                    <label class="custom-file-label" for="photo">Choose file...</label>
-                                    @error('photo')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                                <small class="form-text text-muted">Max file size: 2MB. Accepted formats: jpeg, png, jpg,
-                                    gif</small>
+                            <div class="form-group mb-3">
+                                <label for="date_of_birth" class="form-label fw-semibold text-dark small">Date of Birth
+                                    <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control form-control-sm" id="date_of_birth"
+                                    name="date_of_birth" value="" required>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Contact Information Section -->
-                    <div class="row mt-4">
+                    <!-- Contact Information -->
+                    <div class="row mb-3">
                         <div class="col-lg-12">
-                            <div class="form-section-title mb-4">
-                                <h5 class="text-primary"><i class="fas fa-phone-alt mr-2"></i>Contact Information</h5>
-                                <hr>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="icon-container me-2">
+                                    <i class="fas fa-address-card"></i>
+                                </div>
+                                <h6 class="m-0 fw-bold text-primary">Contact & Department Information</h6>
                             </div>
+                            <hr class="mt-1 mb-3">
                         </div>
-                    </div>
 
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="phone_number" class="font-weight-bold">Phone Number <span
+                        <!-- Phone -->
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="phone_number" class="form-label fw-semibold text-dark small">Phone Number <span
                                         class="text-danger">*</span></label>
-                                <input type="tel" class="form-control @error('phone_number') is-invalid @enderror"
-                                    id="phone_number" name="phone_number" value="{{ old('phone_number') }}"
-                                    placeholder="+251 91 234 5678" required>
-                                @error('phone_number')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light rounded-0 rounded-start">
+                                        <i class="fas fa-phone text-primary fa-xs"></i>
+                                    </span>
+                                    <input type="tel" class="form-control form-control-sm" id="phone_number"
+                                        name="phone_number" value="" placeholder="+251 91 234 5678" required>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="email" class="font-weight-bold">Email Address</label>
-                                <input type="email" class="form-control @error('email') is-invalid @enderror"
-                                    id="email" name="email" value="{{ old('email') }}"
-                                    placeholder="employee@example.com">
-                                @error('email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                        <!-- Email -->
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="email" class="form-label fw-semibold text-dark small">Email Address</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light rounded-0 rounded-start">
+                                        <i class="fas fa-envelope text-primary fa-xs"></i>
+                                    </span>
+                                    <input type="email" class="form-control form-control-sm" id="email"
+                                        name="email" value="" placeholder="employee@example.com">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Department -->
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="department_id" class="form-label fw-semibold text-dark small">Department <span
+                                        class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light rounded-0 rounded-start">
+                                        <i class="fas fa-building text-primary fa-xs"></i>
+                                    </span>
+                                    <select class="form-control form-control-sm" id="department_id" name="department_id"
+                                        required>
+                                        <option value="">Select Department</option>
+                                        <option value="1">HR</option>
+                                        <option value="2">IT</option>
+                                        <option value="3">Finance</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Employment Information Section -->
-                    <!--
-                        <div class="row mt-4">
-                            <div class="col-lg-12">
-                                <div class="form-section-title mb-4">
-                                    <h5 class="text-primary"><i class="fas fa-briefcase mr-2"></i>Employment Information</h5>
-                                    <hr>
+                    <!-- Profile Photo Section -->
+                    <div class="row mb-3">
+                        <div class="col-lg-12">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="icon-container me-2">
+                                    <i class="fas fa-camera"></i>
                                 </div>
+                                <h6 class="m-0 fw-bold text-primary">Profile Photo</h6>
                             </div>
+                            <hr class="mt-1 mb-3">
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label for="position" class="font-weight-bold">Position <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control @error('position') is-invalid @enderror"
-                                           id="position" name="position" value="{{ old('position') }}"
-                                           placeholder="e.g., Software Developer" required>
-                                    @error('position')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label for="department" class="font-weight-bold">Department <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control @error('department') is-invalid @enderror"
-                                           id="department" name="department" value="{{ old('department') }}"
-                                           placeholder="e.g., IT Department" required>
-                                    @error('department')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label for="hire_date" class="font-weight-bold">Hire Date <span class="text-danger">*</span></label>
-                                    <input type="date" class="form-control @error('hire_date') is-invalid @enderror"
-                                           id="hire_date" name="hire_date" value="{{ old('hire_date') }}" required>
-                                    @error('hire_date')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="salary" class="font-weight-bold">Salary <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text">$</span>
+                        <div class="col-md-8 mx-auto">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body text-center py-3">
+                                    <div class="drop-zone mb-3" id="dropZone">
+                                        <div id="uploadArea">
+                                            <i class="fas fa-cloud-upload-alt upload-icon" id="uploadIcon"></i>
+                                            <p class="mb-2 fw-semibold small-text">Drag & drop your photo here</p>
+                                            <p class="text-muted small mb-2">or</p>
+                                            <div class="w-75 mx-auto">
+                                                <input type="file" class="d-none" id="photo" name="photo"
+                                                    accept="image/*">
+                                                <label for="photo" class="btn btn-sm btn-outline-primary mb-2">Choose
+                                                    File</label>
+                                                <p class="file-name small text-muted mb-0" id="fileName">No file chosen
+                                                </p>
+                                            </div>
                                         </div>
-                                        <input type="number" class="form-control @error('salary') is-invalid @enderror"
-                                               id="salary" name="salary" value="{{ old('salary') }}"
-                                               placeholder="0.00" step="0.01" min="0" required>
-                                        @error('salary')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-                                    </div>
-                                </div>
-                            </div>
+                                        <div id="previewArea" class="d-none text-center">
+                                            <div class="d-inline-block border rounded p-1">
+                                                <img src="" id="imagePreview" alt="Profile preview"
+                                                    class="img-fluid rounded w-25 h-auto">
+                                                <button type="button" class="btn btn-sm btn-outline-danger mt-1"
+                                                    id="clearButton">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                            <p class="small text-success fw-semibold mt-1" id="successMessage"></p>
+                                            <p class="small text-muted" id="fileInfo"></p>
+                                        </div>
 
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="font-weight-bold">Employee Code</label>
-                                    <div class="alert alert-info">
-                                        <i class="fas fa-info-circle"></i> Employee code will be generated automatically (DDUDCB0001)
                                     </div>
+                                    <small class="form-text text-muted small">Max file size: 5MB. Accepted formats: jpeg,
+                                        png, jpg, gif</small>
                                 </div>
                             </div>
                         </div>
-                    -->
-
-
+                    </div>
 
                     <!-- Form Actions -->
                     <div class="row mt-4">
                         <div class="col-lg-12">
-                            <div class="form-group">
-                                <button type="submit" class="btn btn-primary btn-lg">
-                                    <i class="fas fa-user-plus mr-2"></i> Register Employee
+                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                <button type="submit"
+                                    class="btn btn-primary rounded-pill px-3 py-1 flex-fill flex-sm-grow-0">
+                                    <i class="fas fa-user-plus me-1"></i> Register Employee
                                 </button>
-                                <button type="reset" class="btn btn-secondary btn-lg">
-                                    <i class="fas fa-redo mr-2"></i> Reset Form
+                                <button type="reset"
+                                    class="btn btn-outline-secondary rounded-pill px-3 py-1 flex-fill flex-sm-grow-0">
+                                    <i class="fas fa-redo me-1"></i> Reset Form
                                 </button>
-                                <a href="{{ route('employees.index') }}" class="btn btn-outline-secondary btn-lg">
-                                    <i class="fas fa-times mr-2"></i> Cancel
+                                <a href="#"
+                                    class="btn btn-outline-secondary rounded-pill px-3 py-1 flex-fill flex-sm-grow-0">
+                                    <i class="fas fa-times me-1"></i> Cancel
                                 </a>
                             </div>
                         </div>
                     </div>
                 </form>
+
+
+
             </div>
         </div>
     </div>
 @endsection
-
-@push('styles')
-    <style>
-        .form-section-title {
-            background: linear-gradient(45deg, #f8f9fc, #e3f2fd);
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #4e73df;
-        }
-
-        .form-section-title h5 {
-            margin-bottom: 0;
-            color: #4e73df !important;
-        }
-
-        .form-section-title hr {
-            margin-top: 10px;
-            margin-bottom: 0;
-            border-color: #4e73df;
-        }
-
-        .custom-file-label::after {
-            content: "Browse";
-        }
-
-        .form-control:focus {
-            border-color: #4e73df;
-            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
-        }
-
-        .btn-primary {
-            background: linear-gradient(45deg, #4e73df, #224abe);
-            border: none;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            background: linear-gradient(45deg, #224abe, #4e73df);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-        }
-    </style>
-@endpush
 
 @push('scripts')
     <script>
@@ -365,6 +297,148 @@
                         });
                     }
                 }
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('photo');
+            const fileName = document.getElementById('fileName');
+            const uploadArea = document.getElementById('uploadArea');
+            const previewArea = document.getElementById('previewArea');
+            const imagePreview = document.getElementById('imagePreview');
+            const clearButton = document.getElementById('clearButton');
+            const uploadIcon = document.getElementById('uploadIcon');
+            const successMessage = document.getElementById('successMessage');
+            const fileInfo = document.getElementById('fileInfo');
+
+            // Update file name text and show preview
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleFile(this.files[0]);
+                }
+            });
+
+            // Drag and drop event handlers
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            // Highlight drop area when file is dragged over it
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, highlight, false);
+            });
+
+            function highlight() {
+                dropZone.classList.add('drag-over-effect');
+                uploadIcon.classList.add('text-primary');
+            }
+
+            // Remove highlight when file leaves drop area
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, unhighlight, false);
+            });
+
+            function unhighlight() {
+                dropZone.classList.remove('drag-over-effect');
+                uploadIcon.classList.remove('text-primary');
+            }
+
+            // Handle dropped files
+            dropZone.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+
+                if (files.length) {
+                    handleFile(files[0]);
+                }
+            }
+
+            function handleFile(file) {
+                // Validate file type
+                const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/gif'];
+                if (!validImageTypes.includes(file.type)) {
+                    alert('Please select a valid image file (JPEG, PNG, JPG, GIF).');
+                    return;
+                }
+
+                // Validate file size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size exceeds 5MB limit.');
+                    return;
+                }
+
+                // Update file name
+                fileName.textContent = file.name;
+                successMessage.textContent = 'Photo successfully added!';
+
+                // Format file size for display
+                const fileSize = formatFileSize(file.size);
+                fileInfo.textContent = `${file.name} (${fileSize})`;
+
+                // Create preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+
+                    // Show preview area and hide upload area
+                    uploadArea.classList.add('d-none');
+                    previewArea.classList.remove('d-none');
+
+                    // Add success animation
+                    imagePreview.classList.add('drop-success');
+                    setTimeout(() => {
+                        imagePreview.classList.remove('drop-success');
+                    }, 1000);
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // Format file size to readable format
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // Clear button functionality
+            clearButton.addEventListener('click', function(e) {
+                e.stopPropagation(); // Prevent triggering the file input
+                resetFileInput();
+            });
+
+            // Clicking on drop zone opens file dialog only if no image is selected
+            dropZone.addEventListener('click', function(e) {
+                if (e.target !== clearButton && !e.target.closest('.btn-clear')) {
+                    fileInput.click();
+                }
+            });
+
+            // Reset file input function
+            function resetFileInput() {
+                fileInput.value = '';
+                fileName.textContent = 'No file chosen';
+                uploadArea.classList.remove('d-none');
+                previewArea.classList.add('d-none');
+                successMessage.textContent = '';
+                fileInfo.textContent = '';
+            }
+
+            // Reset file input when form is reset
+            const form = document.querySelector('form');
+            form.addEventListener('reset', function() {
+                setTimeout(resetFileInput, 0);
             });
         });
     </script>

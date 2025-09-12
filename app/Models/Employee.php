@@ -11,20 +11,22 @@ class Employee extends Model
     use HasFactory;
 
     // Fillable fields
-    protected $fillable = [
-        'employee_code',
-        'first_name',
-        'middle_name',
-        'last_name',
-        'gender',
-        'date_of_birth',
-        'phone_number',
-        'email',
-        'photo',
-        'qr_code',
-        'status',
-        'on_leave'
-    ];
+   protected $fillable = [
+    'employee_code',
+    'first_name',
+    'middle_name',
+    'last_name',
+    'gender',
+    'date_of_birth',
+    'phone_number',
+    'email',
+    'photo',
+    'qr_code',
+    'status',
+    'on_leave',
+    'department_id'  
+];
+
 
     // Optional: format date_of_birth
     protected $dates = ['date_of_birth'];
@@ -65,6 +67,12 @@ class Employee extends Model
 
         return 'DDUDCB' . $formattedNumber;
     }
+
+    // Relationship
+public function department()
+{
+    return $this->belongsTo(Department::class);
+}
 
     /**
      * Accessors

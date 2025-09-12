@@ -5,7 +5,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AttendanceSettingController;
-
+use App\Http\Controllers\DepartmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [UserController::class, 'showLogin'])->name('show.login');
@@ -37,3 +37,4 @@ Route::post('/attendance/store', [AttendanceController::class, 'store'])->name('
 Route::get('/attendance/settings', [AttendanceSettingController::class, 'index'])->name('attendance.settings');
 Route::post('/attendance/settings', [AttendanceSettingController::class, 'update'])->name('attendance.settings.update');
 
+Route::resource('departments', DepartmentController::class);

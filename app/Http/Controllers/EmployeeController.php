@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
+use App\Models\Department;
 use App\Models\Employee;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -40,8 +41,10 @@ class EmployeeController extends Controller
      */
     public function create()
     {
-        return view('employees.create');
+        $departments = Department::all();
+        return view('employees.create', compact('departments'));
     }
+
 
     /**
      * Store a newly created resource in storage.
@@ -57,8 +60,10 @@ class EmployeeController extends Controller
                 'date_of_birth' => 'required|date',
                 'phone_number'  => 'required|string|max:20|unique:employees,phone_number',
                 'email'         => 'nullable|email|unique:employees,email',
+                'department_id' => 'required|exists:departments,id',
                 'photo'         => 'image|max:5120',
             ]);
+
 
             if ($request->hasFile('photo')) {
                 $randomNumber = str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
@@ -131,8 +136,10 @@ class EmployeeController extends Controller
      */
     public function edit(Employee $employee)
     {
-        return view('employees.edit', compact('employee'));
+        $departments = Department::all();
+        return view('employees.edit', compact('employee', 'departments'));
     }
+
 
     // Update employee
     public function update(Request $request, Employee $employee)
@@ -145,8 +152,11 @@ class EmployeeController extends Controller
             'date_of_birth'  => 'required|date',
             'phone_number'   => 'required|string|max:20|unique:employees,phone_number,' . $employee->id,
             'email'          => 'nullable|email|unique:employees,email,' . $employee->id,
+            'department_id'  => 'required|exists:departments,id',
             'photo'          => 'image|max:5120',
         ]);
+
+
 
         if ($request->hasFile('photo')) {
             // Delete old photo if exists
@@ -224,58 +234,57 @@ class EmployeeController extends Controller
         }
     }
 
-   public function show($id, Request $request)
-{
-    $employee = Employee::findOrFail($id);
+    public function show($id, Request $request)
+    {
+        $employee = Employee::findOrFail($id);
 
-    // Default: This month
-    $now = Carbon::now();
-    $thisMonth = $this->getAttendanceSummary($employee->employee_code, $now->month, $now->year);
+        // Default: This month
+        $now = Carbon::now();
+        $thisMonth = $this->getAttendanceSummary($employee->employee_code, $now->month, $now->year);
 
-    // All time
-    $allTime = $this->getAttendanceSummary($employee->employee_code);
+        // All time
+        $allTime = $this->getAttendanceSummary($employee->employee_code);
 
-    return view('employees.show', compact('employee', 'thisMonth', 'allTime'));
-}
-
-public function fetchAttendanceSummary(Request $request, $id)
-{
-    $employee = Employee::findOrFail($id);
-
-    $month = $request->month;
-    $year  = $request->year;
-    $date  = $request->date; // optional for date filter
-
-    $data = $this->getAttendanceSummary($employee->employee_code, $month, $year, $date);
-
-    return response()->json($data);
-}
-
-private function getAttendanceSummary($employeeId, $month = null, $year = null, $date = null)
-{
-    $query = Attendance::where('employee_code', $employeeId);
-
-    if ($date) {
-        $query->whereDate('date', $date);
-    } elseif ($month && $year) {
-        $query->whereMonth('date', $month)->whereYear('date', $year);
+        return view('employees.show', compact('employee', 'thisMonth', 'allTime'));
     }
 
-    $morning = (clone $query)->where('session', 'morning');
-    $afternoon = (clone $query)->where('session', 'afternoon');
+    public function fetchAttendanceSummary(Request $request, $id)
+    {
+        $employee = Employee::findOrFail($id);
 
-    return [
-        'morning' => [
-            'present' => (clone $morning)->where('status', 'present')->count(),
-            'absent'  => (clone $morning)->where('status', 'absent')->count(),
-            'late'    => (clone $morning)->where('status', 'late')->count(),
-        ],
-        'afternoon' => [
-            'present' => (clone $afternoon)->where('status', 'present')->count(),
-            'absent'  => (clone $afternoon)->where('status', 'absent')->count(),
-            'late'    => (clone $afternoon)->where('status', 'late')->count(),
-        ],
-    ];
-}
+        $month = $request->month;
+        $year  = $request->year;
+        $date  = $request->date; // optional for date filter
 
+        $data = $this->getAttendanceSummary($employee->employee_code, $month, $year, $date);
+
+        return response()->json($data);
+    }
+
+    private function getAttendanceSummary($employeeId, $month = null, $year = null, $date = null)
+    {
+        $query = Attendance::where('employee_code', $employeeId);
+
+        if ($date) {
+            $query->whereDate('date', $date);
+        } elseif ($month && $year) {
+            $query->whereMonth('date', $month)->whereYear('date', $year);
+        }
+
+        $morning = (clone $query)->where('session', 'morning');
+        $afternoon = (clone $query)->where('session', 'afternoon');
+
+        return [
+            'morning' => [
+                'present' => (clone $morning)->where('status', 'present')->count(),
+                'absent'  => (clone $morning)->where('status', 'absent')->count(),
+                'late'    => (clone $morning)->where('status', 'late')->count(),
+            ],
+            'afternoon' => [
+                'present' => (clone $afternoon)->where('status', 'present')->count(),
+                'absent'  => (clone $afternoon)->where('status', 'absent')->count(),
+                'late'    => (clone $afternoon)->where('status', 'late')->count(),
+            ],
+        ];
+    }
 }

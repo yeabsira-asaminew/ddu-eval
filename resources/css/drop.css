@@ -1,0 +1,101 @@
+ .drop-zone {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #0d6efd;
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        .drop-zone i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #6c757d;
+            transition: all 0.3s;
+        }
+        .icon-container {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #0d6efd;
+        }
+        .icon-container i {
+            color: white;
+            font-size: 0.9rem;
+        }
+        .input-group-text {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .preview-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .profile-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .btn-clear {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #dc3545;
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            opacity: 1;
+            transform: scale(1);
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        .btn-clear:hover {
+            background: #bb2d3b;
+            transform: scale(1.1);
+        }
+        .drop-success {
+            animation: dropSuccess 1s ease;
+        }
+        @keyframes dropSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(25, 135, 84, 0.5); }
+            100% { transform: scale(1); }
+        }
+        .upload-icon {
+            transition: all 0.3s;
+        }
+        .file-name {
+            word-break: break-all;
+        }
+        .drag-over-effect {
+            background-color: rgba(13, 110, 253, 0.1) !important;
+            border-color: #0d6efd !important;
+            transform: scale(1.02);
+        }
+        .small-text {
+            font-size: 0.85rem;
+        }
