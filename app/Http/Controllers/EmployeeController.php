@@ -91,44 +91,61 @@ class EmployeeController extends Controller
     }
 
     // Function to generate QR and save path
-    private function generateAndSaveQr(Employee $employee)
-    {
-        $encryptedCode = Crypt::encryptString($employee->employee_code);
-        $timestamp = now()->format('Ymd_His');
-        $fileName = "QR-Emp-{$employee->employee_code}-{$timestamp}.svg";
+private function generateAndSaveQr(Employee $employee)
+{
+    // Encrypt employee code
+    $encryptedCode = Crypt::encryptString($employee->employee_code);
 
-        $qrDir = public_path("employee_qr_codes");
+    // Generate unique file name
+    $timestamp = now()->format('Ymd_His');
+    $fileName  = "QR-Emp-{$employee->employee_code}-{$timestamp}.svg";
+    $qrDir     = public_path('employee_qr_codes');
 
-        // Ensure directory exists
-        if (!file_exists($qrDir)) {
-            mkdir($qrDir, 0777, true);
+    // Ensure directory exists
+    if (!file_exists($qrDir)) {
+        if (!mkdir($qrDir, 0777, true) && !is_dir($qrDir)) {
+            throw new \Exception("Failed to create directory for QR codes: {$qrDir}");
         }
+    }
 
-        $qrPath = "{$qrDir}/{$fileName}";
+    $qrPath = $qrDir . '/' . $fileName;
 
-        // Generate SVG instead of PNG
+    try {
+        // Generate high-quality SVG QR code
         QrCode::format('svg')
-            ->size(300)
+            ->size(500)    // larger size for better quality
+            ->margin(2)    // margin around QR code
             ->generate($encryptedCode, $qrPath);
 
-        // Save relative path to DB
+        // Verify file creation
+        if (!file_exists($qrPath)) {
+            throw new \Exception("QR Code file could not be created at path: {$qrPath}");
+        }
+
+        // Save relative path in DB
         $employee->qr_code = "employee_qr_codes/{$fileName}";
         $employee->save();
+
+    } catch (\Throwable $e) {
+        // Display meaningful error in UI
+        throw new \Exception("QR Code generation failed for employee {$employee->employee_code}: " . $e->getMessage());
     }
+}
 
     // Admin manually generates QR if missing
     public function generateQrCode($id)
-    {
+{
+    try {
         $employee = Employee::findOrFail($id);
-
-        if (empty($employee->employee_code)) {
-            return redirect()->back()->with('error', 'Employee code is missing, cannot generate QR.');
-        }
 
         $this->generateAndSaveQr($employee);
 
-        return redirect()->back()->with('success', 'QR code generated successfully!');
+        return redirect()->back()->with('success', 'QR Code generated successfully!');
+    } catch (\Throwable $e) {
+        // Display the actual error message 
+        return redirect()->back()->with('error', 'QR Code generation failed: ' . $e->getMessage());
     }
+}
 
 
     /**
@@ -142,8 +159,9 @@ class EmployeeController extends Controller
 
 
     // Update employee
-    public function update(Request $request, Employee $employee)
-    {
+   public function update(Request $request, Employee $employee) 
+{
+    try {
         $validated = $request->validate([
             'first_name'     => 'required|string|max:100',
             'middle_name'    => 'required|string|max:100',
@@ -155,8 +173,6 @@ class EmployeeController extends Controller
             'department_id'  => 'required|exists:departments,id',
             'photo'          => 'image|max:5120',
         ]);
-
-
 
         if ($request->hasFile('photo')) {
             // Delete old photo if exists
@@ -180,7 +196,11 @@ class EmployeeController extends Controller
         $employee->update($validated);
 
         return redirect()->route('employees.index')->with('success', 'Employee updated successfully!');
+    } catch (\Exception $e) {
+        return redirect()->back()->with('error', 'Something went wrong: ' . $e->getMessage());
     }
+}
+
 
     /**
      * Remove the specified resource from storage.

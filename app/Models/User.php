@@ -18,9 +18,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'employee_code','email','password','role'
     ];
 
     /**
@@ -45,4 +43,30 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+
+
+
+
+    public function employee() {
+        return $this->belongsTo(Employee::class,'employee_code','employee_code');
+    }
+
+    // Add these methods to your User model
+    public function receivedNotifications()
+    {
+        return $this->hasMany(Notification::class, 'recipient_id');
+    }
+
+    public function sentNotifications()
+    {
+        return $this->hasMany(Notification::class, 'sender_id');
+    }
+
+    // If you have departments, add this relationship
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+
 }

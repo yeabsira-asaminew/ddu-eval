@@ -83,6 +83,41 @@
 
 
 
+
+    @auth
+    @foreach(auth()->user()->receivedNotifications()->take(5)->get() as $notification)
+    <!-- Notification Modal -->
+    <div class="modal fade" id="notificationModal{{ $notification->id }}" tabindex="-1" role="dialog" aria-labelledby="notificationModalLabel{{ $notification->id }}" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="notificationModalLabel{{ $notification->id }}">{{ $notification->title }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>From:</strong> {{ $notification->sender->name ?? 'System' }}</p>
+                    <p><strong>Type:</strong> {{ ucfirst(str_replace('_', ' ', $notification->type)) }}</p>
+                    <p><strong>Sent:</strong> {{ $notification->created_at->format('M j, Y \a\t g:i A') }}</p>
+                    <p><strong>Message:</strong></p>
+                    <p>{{ $notification->message }}</p>
+                    @if($notification->url)
+                    <p><strong>Link:</strong> <a href="{{ $notification->url }}">{{ $notification->url }}</a></p>
+                    @endif
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    @if($notification->url)
+                    <a href="{{ $notification->url }}" class="btn btn-primary">View Details</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+    @endforeach
+@endauth
+
     @vite(['resources/js/app.js'])
 
     <!-- Vendor JS -->

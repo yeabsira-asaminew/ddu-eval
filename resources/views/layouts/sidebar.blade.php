@@ -101,7 +101,7 @@
     </li>
 
     <li class="nav-item">
-        <a class="nav-link" href="charts.html">
+        <a class="nav-link" href=" {{ route('users.create') }}">
             <i class="fas fa-fw fa-user-lock"></i>
             <span>Admins</span></a>
     </li>

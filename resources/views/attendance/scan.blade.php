@@ -251,12 +251,11 @@
             function processScannedCode(content) {
                 showMessage('Processing QR code...', 'info');
 
-                // Send QR content (employee_code) to server
                 $.ajax({
                     url: "/attendance/store",
                     method: "POST",
                     data: {
-                        qr_code: content, // <-- send encrypted string from QR
+                        qr_code: content,
                         _token: $('meta[name="csrf-token"]').attr('content')
                     },
                     success: function(data) {
@@ -265,11 +264,26 @@
                         showMessage(data.message, 'success');
                     },
                     error: function(xhr) {
-                        showMessage('Error recording attendance: ' + xhr.responseText, 'danger');
+                        let msg = 'Unknown error occurred';
+
+                        // Try to parse JSON from Laravel
+                        try {
+                            const res = JSON.parse(xhr.responseText);
+                            if (res.error) {
+                                msg = res.error;
+                            } else if (res.message) {
+                                msg = res.message;
+                            }
+                        } catch (e) {
+                            // fallback to raw text
+                            msg = xhr.responseText;
+                        }
+
+                        showMessage('Error recording attendance: ' + msg, 'danger');
                     }
                 });
-
             }
+
 
             function showResult(data) {
 

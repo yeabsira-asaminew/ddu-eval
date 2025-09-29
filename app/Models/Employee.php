@@ -11,21 +11,21 @@ class Employee extends Model
     use HasFactory;
 
     // Fillable fields
-   protected $fillable = [
-    'employee_code',
-    'first_name',
-    'middle_name',
-    'last_name',
-    'gender',
-    'date_of_birth',
-    'phone_number',
-    'email',
-    'photo',
-    'qr_code',
-    'status',
-    'on_leave',
-    'department_id'  
-];
+    protected $fillable = [
+        'employee_code',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'gender',
+        'date_of_birth',
+        'phone_number',
+        'email',
+        'photo',
+        'qr_code',
+        'status',
+        'on_leave',
+        'department_id'
+    ];
 
 
     // Optional: format date_of_birth
@@ -51,7 +51,7 @@ class Employee extends Model
     public static function generateEmployeeCode()
     {
         $lastEmployee = self::orderBy('id', 'desc')->first();
-        
+
         if ($lastEmployee && $lastEmployee->employee_code) {
             $lastNumber = (int) substr($lastEmployee->employee_code, 6);
             $nextNumber = $lastNumber + 1;
@@ -69,11 +69,20 @@ class Employee extends Model
     }
 
     // Relationship
-public function department()
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+    
+    public function receivedNotifications()
 {
-    return $this->belongsTo(Department::class);
+    return $this->hasMany(Notification::class, 'recipient_id');
 }
 
+public function sentNotifications()
+{
+    return $this->hasMany(Notification::class, 'sender_id');
+}
     /**
      * Accessors
      */
@@ -92,36 +101,14 @@ public function department()
         if ($this->photo) {
             return asset('storage/' . $this->photo);
         }
-        
+
         return asset('images/default-avatar.png');
     }
 
-  
+
 
     public function attendances()
     {
         return $this->hasMany(Attendance::class, 'employee_code', 'employee_code');
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    

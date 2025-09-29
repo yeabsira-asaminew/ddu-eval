@@ -16,4 +16,14 @@ class Department extends Model
     return $this->hasMany(Employee::class);
 }
 
+    public function notifications()
+    {
+        return $this->belongsToMany(Notification::class, 'department_notification');
+    }
+
+     public function users() 
+    {
+        return $this->hasMany(User::class);
+    }
+
 }
