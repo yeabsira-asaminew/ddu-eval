@@ -41,4 +41,17 @@ class Kernel extends ConsoleKernel
 
         require base_path('routes/console.php');
     }
+
+    protected $middlewareGroups = [
+    'web' => [
+        \Illuminate\Session\Middleware\StartSession::class,    // important: session started
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \App\Http\Middleware\SetLocale::class,                 // <- put it AFTER StartSession
+        \Illuminate\Routing\Middleware\SubstituteBindings::class,
+    ],
+    // ...
+];
+
 }
+
+

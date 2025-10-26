@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'title' => 'Faallooyinka Shaqaalaha',
+    'header' => 'Nidaamka Faallada',
+    'footer' => 'Nidaamka Faallooyinka Shaqaalaha.',
+    'give_feedback' => 'Faallo :name u sii',
+    'full_name' => 'Magaca Oo Dhan',
+    'phone' => 'Lambarka Taleefanka',
+    'feedback' => 'Faallo',
+    'rating' => 'Qiimaynta',
+    'submit_feedback' => 'Gudbi Faallada',
+    'select_rating' => 'Dooro qiimayntaada',
+    'star_singular' => 'xiddig',
+    'star_plural' => 'xiddigo',
+    'star' => ':count xiddig|:count xiddig',
+    'limit_reached' => 'Xadka Faallada Wuu Gaadhay',
+    'limit_message' => 'Shaqaale kan waad u gudbisay faallo usbuucan. :date ayaad dib ugu gudbin kartaa.',
+    'try_again_later' => 'Fadlan usbuuca soo socda isku day mar kale.',
+    'scan_another' => 'Scan QR Code Kale',
+    'average_rating' => 'Qiimaynta Dhexdhexaadka ah',
+    'based_on' => 'Ku salaysan :count faallo',
+    'no_ratings' => 'Weliba qiimayn lama siin',
+    'be_first' => 'Noqo midka ugu horreeya ee qiimaynta siiya',
+    'placeholder' => [
+        'full_name' => 'Geli magacaaga oo dhan',
+        'phone' => 'Geli lambarka taleefankaaga',
+        'feedback' => 'Halkan ku qor faalladaada...',
+    ],
+    'success' => 'Mahadsanid! Faalladaadu si guul leh ayaa loo gudbiyay.',
+    'languages' => [
+        'en' => 'Ingiriisi',
+        'am' => 'Amxaari',
+        'om' => 'Afaan Oromoo',
+        'so' => 'Soomaali',
+    ],
+];

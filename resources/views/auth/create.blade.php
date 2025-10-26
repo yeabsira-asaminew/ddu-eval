@@ -14,26 +14,24 @@
                     <form action="{{ route('users.store') }}" method="POST">
                         @csrf
 
-                         <div class="form-group">
+                        {{-- Employee Search --}}
+                        <div class="form-group">
                             <label for="employee_search">Search Employee</label>
-                            <select class="form-control select2" id="employee_search" name="employee_code" required
-                                    style="width: 100%;">
-                                <option value="">Select Employee</option>
-                                @if(old('employee_code'))
-                                    <option value="{{ old('employee_code') }}" selected>
-                                        {{ old('employee_code') }} - {{ old('employee_name') }}
+                            <input list="employees" id="employee_search" name="employee_code" 
+                                   class="form-control" required placeholder="Type employee code or name">
+                            <datalist id="employees">
+                                @foreach($employees as $employee)
+                                    <option value="{{ $employee->employee_code }}">
+                                        {{ $employee->employee_code }} - {{ $employee->first_name }} {{ $employee->middle_name }} {{ $employee->last_name }}
                                     </option>
-                                @endif
-                            </select>
+                                @endforeach
+                            </datalist>
                             @error('employee_code')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
-                            <small class="form-text text-muted">
-                                Type employee code or name to search. Minimum 2 characters required.
-                            </small>
                         </div>
-                      
-                        
+
+                        {{-- Email --}}
                         <div class="form-group">
                             <label for="email">Email Address </label>
                             <input type="email" class="form-control @error('email') is-invalid @enderror" 
@@ -44,6 +42,7 @@
                             @enderror
                         </div>
                         
+                        {{-- Role --}}
                         <div class="form-group">
                             <label for="role">Role</label>
                             <select class="form-control" id="role" name="role" required>
@@ -71,31 +70,4 @@
         </div>
     </div>
 </div>
-@endsection
-
-@section('scripts')
-<script>
-    $(document).ready(function() {
-        $('#employee_search').select2({
-            placeholder: 'Search by employee code or name...',
-            minimumInputLength: 2,
-            ajax: {
-                url: '{{ route("employees.search") }}',
-                dataType: 'json',
-                delay: 250,
-                data: function (params) {
-                    return {
-                        search: params.term
-                    };
-                },
-                processResults: function (data) {
-                    return {
-                        results: data.results
-                    };
-                },
-                cache: true
-            }
-        });
-    });
-</script>
 @endsection

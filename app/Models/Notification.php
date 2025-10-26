@@ -10,7 +10,7 @@ class Notification extends Model
     use HasFactory;
 
     protected $fillable = [
-        'recipient_id', 'sender_id', 'type', 'title', 'message', 'url', 'status', 'read_at'
+        'recipient_id', 'sender_id', 'employee_code', 'type', 'title', 'message', 'url', 'status', 'read_at'
     ];
 
     protected $casts = [

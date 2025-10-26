@@ -24,7 +24,8 @@ class Employee extends Model
         'qr_code',
         'status',
         'on_leave',
-        'department_id'
+        'department_id',
+        'position',
     ];
 
 
@@ -68,12 +69,12 @@ class Employee extends Model
         return 'DDUDCB' . $formattedNumber;
     }
 
-    // Relationship
     public function department()
-    {
-        return $this->belongsTo(Department::class);
-    }
-    
+{
+    return $this->belongsTo(Department::class, 'department_id', 'id');
+}
+
+
     public function receivedNotifications()
 {
     return $this->hasMany(Notification::class, 'recipient_id');
@@ -110,5 +111,10 @@ public function sentNotifications()
     public function attendances()
     {
         return $this->hasMany(Attendance::class, 'employee_code', 'employee_code');
+    }
+
+    public function feedbacks()
+    {
+        return $this->hasMany(Feedback::class, 'employee_code', 'employee_code');
     }
 }

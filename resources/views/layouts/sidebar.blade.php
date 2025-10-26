@@ -30,7 +30,14 @@
     </div>
 -->
 
+ <li class="nav-item">
+        <a class="nav-link" href="{{ route('employees.index') }}">
+           <i class="fas fa-fw fa-user-tie"></i>
+            <span>Employees</span></a>
+    </li>
 
+ <?php
+ /*
     <!-- Nav Item - Pages Collapse Menu -->
     <li class="nav-item">
         <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
@@ -50,6 +57,8 @@
         </div>
     </li>
 
+   
+    
     <!-- Nav Item - Utilities Collapse Menu -->
     <li class="nav-item">
         <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseUtilities"
@@ -66,11 +75,28 @@
             </div>
         </div>
     </li>
-
+*/
+?>
     <!-- Divider -->
     <hr class="sidebar-divider">
 
+ <li class="nav-item">
+        <a class="nav-link" href="{{ route('departments.index') }}">
+            <i class="fas fa-fw fa-folder"></i>
+                    <span>Departments</span>
+    </li>
 
+      <hr class="sidebar-divider">
+<?php
+/*
+ <li class="nav-item">
+        <a class="nav-link" href="{{ route('leave.create') }}">
+           <i class="fas fa-calendar-minus"></i>
+
+                    <span>Request Leave</span>
+    </li>
+
+<!--
     <li class="nav-item">
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages"
                     aria-expanded="true" aria-controls="collapsePages">
@@ -86,7 +112,7 @@
                     </div>
                 </div>
             </li>
-
+        -->
     <!-- Heading -->
     <div class="sidebar-heading">
         Others
@@ -99,6 +125,8 @@
             <i class="fas fa-fw fa-camera"></i>
             <span>Scanner</span></a>
     </li>
+*/
+?>
 
     <li class="nav-item">
         <a class="nav-link" href=" {{ route('users.create') }}">

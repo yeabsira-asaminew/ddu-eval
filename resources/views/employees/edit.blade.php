@@ -172,6 +172,23 @@
                                 @error('department_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="position" class="form-label fw-semibold text-dark small">Position</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light rounded-0 rounded-start">
+                                        <i class="fas fa-envelope text-primary fa-xs"></i>
+                                    </span>
+                                    <input type="position" class="form-control form-control-sm @error('position') is-invalid @enderror"
+                                        id="position" name="position"
+                                        value="{{ old('position', $employee->position) }}"
+                                        placeholder="position">
+                                </div>
+                                @error('position') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
                     </div>
 
                     <!-- Profile Photo Section -->

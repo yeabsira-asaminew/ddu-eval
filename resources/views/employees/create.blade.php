@@ -147,35 +147,50 @@
 
                         <!-- Department -->
 
-                         
+
 
 
 
                         <div class="col-md-4">
-    <div class="form-group mb-3">
-        <label for="department_id" class="form-label fw-semibold text-dark small">
-            Department <span class="text-danger">*</span>
-        </label>
-        <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light rounded-0 rounded-start">
-                <i class="fas fa-building text-primary fa-xs"></i>
-            </span>
-            <select class="form-control form-control-sm @error('department_id') is-invalid @enderror"
-                id="department_id" name="department_id" required>
-                <option value="">Select Department</option>
-                @foreach ($departments as $dept)
-                    <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>
-                        {{ $dept->name }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        @error('department_id')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
-</div>
+                            <div class="form-group mb-3">
+                                <label for="department_id" class="form-label fw-semibold text-dark small">
+                                    Department <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light rounded-0 rounded-start">
+                                        <i class="fas fa-building text-primary fa-xs"></i>
+                                    </span>
+                                    <select
+                                        class="form-control form-control-sm @error('department_id') is-invalid @enderror"
+                                        id="department_id" name="department_id" required>
+                                        <option value="">Select Department</option>
+                                        @foreach ($departments as $dept)
+                                            <option value="{{ $dept->id }}"
+                                                {{ old('department_id') == $dept->id ? 'selected' : '' }}>
+                                                {{ $dept->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @error('department_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
 
+
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="position class="form-label fw-semibold text-dark small">Position</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light rounded-0 rounded-start">
+                                        <i class="fas fa-network-wired text-primary fa-xs"></i>
+                                    </span>
+                                    <input type="position" class="form-control form-control-sm" id="position"
+                                        name="position" value="" placeholder="general manager...">
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Profile Photo Section -->

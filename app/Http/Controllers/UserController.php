@@ -30,7 +30,10 @@ class UserController extends Controller
             $roles = ['superadmin', 'admin'];
         }
 
-        return view('auth.create', compact('roles'));
+
+        $employees = Employee::orderBy('employee_code')->get();
+
+        return view('auth.create', compact('roles',  'employees'));
     }
 
     public function searchEmployees(Request $request) {

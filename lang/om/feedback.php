@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'title' => 'Yaada Hojjettoota',
+    'header' => 'Sistemi Yaada',
+    'footer' => 'Sistemi Yaada Hojjettoota.',
+    'give_feedback' => 'Yaada :name kenni',
+    'full_name' => 'Maqaa Guutuu',
+    'phone' => 'Lakkoofsa Bilbila',
+    'feedback' => 'Yaada',
+    'rating' => 'Sadarka',
+    'submit_feedback' => 'Yaada Galchi',
+    'select_rating' => 'Sadarka kee filadhu',
+    'star_singular' => 'urjii',
+    'star_plural' => 'urjiiwwan',
+    'star' => 'urjii :count|urjiiwwan :count',
+    'limit_reached' => 'Daangaa Yaada Darbame',
+    'limit_message' => 'Hojjettaa kanaaf torban kana yaada dabarsitee jirta. :date irratti deebiin dandeessu.',
+    'try_again_later' => 'Mee torban itti aanu irratti deebi\'ii yaali.',
+    'scan_another' => 'Koodii QR Biroo Scan Gochuu',
+    'average_rating' => 'Giddu galeessa Sadarkaa',
+    'based_on' => 'Irra :count yaadota irratti hundaa\'e',
+    'no_ratings' => 'Ammaatti sadarkaan hin kennamine',
+    'be_first' => 'Jalqaba sadarka kennuu dha',
+    'placeholder' => [
+        'full_name' => 'Maqaa kee guutuu galchi',
+        'phone' => 'Lakkoofsa bilbila kee galchi',
+        'feedback' => 'Yaada kee asii barreessi...',
+    ],
+    'success' => 'Galatoomaa! Yaada kee milkaa\'inniin ga\'eera.',
+    'languages' => [
+        'en' => 'Ingiliffa',
+        'am' => 'Amariffa',
+        'om' => 'Oromoo',
+        'so' => 'Somaali', 
+    ],
+];

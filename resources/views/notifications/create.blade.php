@@ -20,7 +20,6 @@
                                 <option value="system">System</option>
                                 <option value="announcement">Announcement</option>
                                 <option value="task">Task</option>
-                                <option value="leave_request">Leave Request</option>
                                 <option value="other">Other</option>
                             </select>
                         </div>

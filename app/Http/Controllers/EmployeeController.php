@@ -5,15 +5,25 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Feedback;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Crypt;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Illuminate\Support\Str;
 
+
 class EmployeeController extends Controller
 {
+
+    public function __construct()
+{
+    $this->middleware('auth');
+}
+
+
     /**
      * Display a listing of the resource.
      */
@@ -61,6 +71,7 @@ class EmployeeController extends Controller
                 'phone_number'  => 'required|string|max:20|unique:employees,phone_number',
                 'email'         => 'nullable|email|unique:employees,email',
                 'department_id' => 'required|exists:departments,id',
+                'position' => 'required|string',
                 'photo'         => 'image|max:5120',
             ]);
 
@@ -171,6 +182,7 @@ private function generateAndSaveQr(Employee $employee)
             'phone_number'   => 'required|string|max:20|unique:employees,phone_number,' . $employee->id,
             'email'          => 'nullable|email|unique:employees,email,' . $employee->id,
             'department_id'  => 'required|exists:departments,id',
+            'position' => 'required|string',
             'photo'          => 'image|max:5120',
         ]);
 
@@ -254,19 +266,219 @@ private function generateAndSaveQr(Employee $employee)
         }
     }
 
-    public function show($id, Request $request)
-    {
-        $employee = Employee::findOrFail($id);
+ public function show($id, Request $request)
+{
+    $employee = Employee::findOrFail($id);
 
-        // Default: This month
-        $now = Carbon::now();
-        $thisMonth = $this->getAttendanceSummary($employee->employee_code, $now->month, $now->year);
+    // Default: This month
+    $now = Carbon::now();
+    $thisMonth = $this->getAttendanceSummary($employee->employee_code, $now->month, $now->year);
 
-        // All time
-        $allTime = $this->getAttendanceSummary($employee->employee_code);
+    // All time
+    $allTime = $this->getAttendanceSummary($employee->employee_code);
 
-        return view('employees.show', compact('employee', 'thisMonth', 'allTime'));
+    // Check if current user is HR
+    $isHR = $this->isHrUser();
+    
+    // Initialize feedback variables
+    $feedbacks = collect();
+    $averageRating = 0;
+    $totalFeedbacks = 0;
+    $filterType = 'month';
+    $filterValue = date('m');
+    $filterYear = date('Y');
+    
+    if ($isHR) {
+        // Get filter parameters from request
+        $filterType = $request->input('filter_type', 'month');
+        $filterValue = $request->input('filter_' . $filterType, 
+            $filterType === 'date' ? date('Y-m-d') : 
+            ($filterType === 'month' ? date('m') : date('Y'))
+        );
+        $filterYear = $request->input('filter_year', date('Y'));
+
+        // Get feedback data with filters - using employee_code instead of employee_id
+        $feedbacksQuery = Feedback::where('employee_code', $employee->employee_code)
+            ->orderBy('created_at', 'desc');
+        
+        // Apply filters
+        switch ($filterType) {
+            case 'date':
+                $feedbacksQuery->whereDate('created_at', $filterValue);
+                break;
+            case 'month':
+                $feedbacksQuery->whereMonth('created_at', $filterValue)
+                              ->whereYear('created_at', $filterYear);
+                break;
+            case 'year':
+                $feedbacksQuery->whereYear('created_at', $filterValue);
+                break;
+        }
+        
+        $feedbacks = $feedbacksQuery->paginate(10);
+
+        // Calculate average rating for current filter - using rate field instead of rating
+        $ratingQuery = Feedback::where('employee_code', $employee->employee_code);
+        
+        switch ($filterType) {
+            case 'date':
+                $ratingQuery->whereDate('created_at', $filterValue);
+                break;
+            case 'month':
+                $ratingQuery->whereMonth('created_at', $filterValue)
+                           ->whereYear('created_at', $filterYear);
+                break;
+            case 'year':
+                $ratingQuery->whereYear('created_at', $filterValue);
+                break;
+        }
+        
+        $averageRating = $ratingQuery->avg('rate') ?? 0;
+        $totalFeedbacks = $ratingQuery->count();
     }
+
+    return view('employees.show', compact(
+        'employee', 
+        'thisMonth', 
+        'allTime',
+        'isHR',
+        'feedbacks',
+        'averageRating',
+        'totalFeedbacks',
+        'filterType',
+        'filterValue',
+        'filterYear'
+    ));
+}
+
+public function generateFeedbackPdf($id, Request $request)
+{
+    try {
+        // Check if user is HR
+        if (!$this->isHrUser()) {
+            abort(403, 'Unauthorized access.');
+        }
+        
+        $employee = Employee::with('department')->findOrFail($id);
+        
+        $feedbacksQuery = Feedback::where('employee_code', $employee->employee_code)
+            ->orderBy('created_at', 'desc');
+        
+        // Apply filters from request
+        $filterType = $request->filter_type ?? 'month';
+        $filterValue = $request->filter_value ?? ($filterType === 'date' ? date('Y-m-d') : ($filterType === 'month' ? date('m') : date('Y')));
+        $filterYear = $request->filter_year ?? date('Y');
+        
+        switch ($filterType) {
+            case 'date':
+                $feedbacksQuery->whereDate('created_at', $filterValue);
+                $periodText = date('F j, Y', strtotime($filterValue));
+                break;
+            case 'month':
+                $feedbacksQuery->whereMonth('created_at', $filterValue)
+                              ->whereYear('created_at', $filterYear);
+                $periodText = date('F Y', mktime(0, 0, 0, $filterValue, 1, $filterYear));
+                break;
+            case 'year':
+                $feedbacksQuery->whereYear('created_at', $filterValue);
+                $periodText = $filterValue;
+                break;
+            default:
+                $periodText = 'All Time';
+        }
+        
+        $feedbacks = $feedbacksQuery->get();
+        
+        // Check if there are any feedbacks
+        if ($feedbacks->isEmpty()) {
+            return response()->json([
+                'error' => 'No feedback data found for the selected period.'
+            ], 404);
+        }
+        
+        // Calculate average rating for the period
+        $averageRating = $feedbacks->avg('rate') ?? 0;
+        $totalFeedbacks = $feedbacks->count();
+        
+        // Use the correct PDF facade
+        $pdf = PDF::loadView('employees.pdf.feedback-report', compact(
+            'employee',
+            'feedbacks',
+            'averageRating',
+            'totalFeedbacks',
+            'periodText',
+            'filterType'
+        ));
+        
+        // Set paper size and orientation
+        $pdf->setPaper('A4', 'portrait');
+        
+        return $pdf->download("feedback_report_{$employee->employee_code}.pdf");
+        
+    } catch (\Exception $e) {
+        \Log::error('PDF Generation Error: ' . $e->getMessage());
+        return response()->json([
+            'error' => 'Failed to generate PDF: ' . $e->getMessage()
+        ], 500);
+    }
+}
+ private function isHrUser()
+    {
+        $user = Auth::user();
+        
+        if (!$user) {
+            return false;
+        }
+        
+        // Get employee code from user
+        $employeeCode = $user->employee_code;
+        
+        if (!$employeeCode) {
+            return false;
+        }
+        
+        // Find employee with this code
+        $employee = Employee::where('employee_code', $employeeCode)->first();
+        
+        if (!$employee) {
+            return false;
+        }
+        
+        // Check if employee belongs to HR department
+        $hrDepartment = Department::where('name', 'HR')->first();
+        
+        if (!$hrDepartment) {
+            return false;
+        }
+        
+        return $employee->department_id == $hrDepartment->id;
+    }
+// Update search method to include middle name
+public function search(Request $request)
+{
+    $search = $request->get('search');
+
+    $employees = Employee::query()
+        ->when($search, function ($query, $search) {
+            $query->where('employee_code', 'like', "%{$search}%")
+                  ->orWhereRaw("CONCAT(first_name, ' ', COALESCE(middle_name, ''), ' ', last_name) like ?", ["%{$search}%"])
+                  ->orWhere('first_name', 'like', "%{$search}%")
+                  ->orWhere('middle_name', 'like', "%{$search}%")
+                  ->orWhere('last_name', 'like', "%{$search}%");
+        })
+        ->limit(10)
+        ->get();
+
+    $results = $employees->map(function ($employee) {
+        $fullName = trim($employee->first_name . ' ' . ($employee->middle_name ? $employee->middle_name . ' ' : '') . $employee->last_name);
+        return [
+            'id'   => $employee->employee_code,
+            'text' => $employee->employee_code . ' - ' . $fullName,
+        ];
+    });
+
+    return response()->json(['results' => $results]);
+}
 
     public function fetchAttendanceSummary(Request $request, $id)
     {
@@ -307,4 +519,7 @@ private function generateAndSaveQr(Employee $employee)
             ],
         ];
     }
+
+     
+
 }
