@@ -1,4 +1,4 @@
-@extends('layouts.auth')
+@extends('layouts.login')
 
 @section('title', 'Forgot Password')
 

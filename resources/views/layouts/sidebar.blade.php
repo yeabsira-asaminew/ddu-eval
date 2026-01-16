@@ -15,7 +15,7 @@
 
     <!-- Nav Item - Dashboard -->
     <li class="nav-item active">
-        <a class="nav-link" href="{{ route('dashboard')}}">
+        <a class="nav-link" href="{{ route('dashboard') }}">
             <i class="fas fa-fw fa-tachometer-alt"></i>
             <span>Dashboard</span></a>
     </li>
@@ -30,14 +30,14 @@
     </div>
 -->
 
- <li class="nav-item">
+    <li class="nav-item">
         <a class="nav-link" href="{{ route('employees.index') }}">
-           <i class="fas fa-fw fa-user-tie"></i>
+            <i class="fas fa-fw fa-user-tie"></i>
             <span>Employees</span></a>
     </li>
 
- <?php
- /*
+    <?php
+    /*
     <!-- Nav Item - Pages Collapse Menu -->
     <li class="nav-item">
         <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
@@ -76,19 +76,19 @@
         </div>
     </li>
 */
-?>
+    ?>
     <!-- Divider -->
     <hr class="sidebar-divider">
 
- <li class="nav-item">
+    <li class="nav-item">
         <a class="nav-link" href="{{ route('departments.index') }}">
             <i class="fas fa-fw fa-folder"></i>
-                    <span>Departments</span>
+            <span>Departments</span>
     </li>
 
-      <hr class="sidebar-divider">
-<?php
-/*
+    <hr class="sidebar-divider">
+    <?php
+    /*
  <li class="nav-item">
         <a class="nav-link" href="{{ route('leave.create') }}">
            <i class="fas fa-calendar-minus"></i>
@@ -126,7 +126,7 @@
             <span>Scanner</span></a>
     </li>
 */
-?>
+    ?>
 
     <li class="nav-item">
         <a class="nav-link" href=" {{ route('users.create') }}">
@@ -134,7 +134,11 @@
             <span>Admins</span></a>
     </li>
 
-
+<li class="nav-item">
+        <a class="nav-link" href="{{ route('feedback.reportform') }}">
+            <i class="fas fa-fw fa-user-lock"></i>
+            <span>Feedback Report</span></a>
+    </li>
     <!-- Divider -->
     <hr class="sidebar-divider d-none d-md-block">
 

@@ -1,86 +1,93 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
+<html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <title>@yield('title') | DDUDCB</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="Yeabsira A." name="Developer" />
-    <link rel="shortcut icon" href="{{ asset('assets/favicon/favicon.ico') }}">
-
-    <link rel="stylesheet" href="{{ asset('assets/css/login.css') }}">
-    <script src="https://kit.fontawesome.com/64d58efce2.js" crossorigin="anonymous"></script>
-
-    <!-- Styles / Scripts -->
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-
-    @vite([
-    'resources/css/sb-admin-2.min.css',
-    'resources/css/vendor/fontawesome-free/css/all.min.css',
-    'resources/js/app.js',            
-    'resources/js/sb-admin-2.min.js',
-    'resources/js/vendor/jquery.min.js',
-    'resources/js/vendor/bootstrap.bundle.min.js',
-    'resources/js/vendor/jquery.easing.min.js'
-])
-
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Survey System')</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    @stack('styles')
+    <style>
+        .section-card {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .question-card {
+            border-left: 4px solid #007bff;
+            margin-bottom: 15px;
+        }
+        .required:after {
+            content: " *";
+            color: red;
+        }
+        .sortable-handle {
+            cursor: move;
+        }
+        .other-input {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+    </style>
 </head>
-
-<body class="bg-gradient-primary">
-
-    <div class="container">
-
-        <!-- Outer Row -->
-        <div class="row justify-content-center">
-
-            <div class="col-xl-10 col-lg-12 col-md-9">
-
-                <div class="card o-hidden border-0 shadow-lg my-5">
-                    <div class="card-body p-0">
-                        <!-- Nested Row within Card Body -->
-                        <div class="row">
-                            @yield('content-auth')
-                        </div>
-                    </div>
-                </div>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">Survey System</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('survey-templates.index') }}">Survey Templates</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('teachers.index') }}">Teachers</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('responses.index') }}">Responses</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('dashboard') }}">Analytics</a>
+                    </li>
+                </ul>
             </div>
         </div>
-    </div>
+    </nav>
 
+    <main class="py-4">
+        <div class="container">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
 
-    <!--
-     <script>
-         // Toggle password visibility
-         document.addEventListener("DOMContentLoaded", function() {
-             const togglePassword = document.getElementById("togglePassword");
-             const passwordInput = document.getElementById("password");
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
 
-             togglePassword.addEventListener("click", function() {
-                 const isPassword = passwordInput.type === "password";
-                 passwordInput.type = isPassword ? "text" : "password";
+            @yield('content')
+        </div>
+    </main>
 
-                 // Toggle Font Awesome classes
-                 togglePassword.classList.toggle("fa-eye");
-                 togglePassword.classList.toggle("fa-eye-slash");
-             });
-         });
-     </script>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const alertBox = document.getElementById('alert-message');
-            if (alertBox) {
-                setTimeout(() => {
-                    alertBox.style.animation = 'fadeOut 0.3s ease-in-out forwards';
-                    setTimeout(() => alertBox.remove(), 300); // remove after fade-out
-                }, 3000);
-            }
-        });
-    </script>
--->
-
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Sortable JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+    
+    @stack('scripts')
 </body>
-
 </html>

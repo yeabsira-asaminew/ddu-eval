@@ -65,8 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
-
+   // 'timezone' => 'UTC',
+ 'timezone' => 'Africa/Addis_Ababa',
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

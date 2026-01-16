@@ -105,6 +105,7 @@
                 </div>
             </div>
 
+
             <!-- Other Info -->
             <div class="tab-pane fade" id="other" role="tabpanel">
                 <div class="card shadow-sm border-left-success mb-4">
@@ -201,7 +202,7 @@
                                 {{ $employee->first_name }} {{ $employee->middle_name ?? '' }} {{ $employee->last_name }}
                             </h5>
 
-                            <!-- Average Rating Display -->
+                            <!-- Average Rating Display + Filter + Report Form -->
                             <div class="row mb-4">
                                 <div class="col-md-6">
                                     <div class="card bg-light">
@@ -222,6 +223,13 @@
                                                 @endfor
                                                 <span class="ml-2 text-muted">({{ $totalFeedbacks }} reviews)</span>
                                             </div>
+                                            @if($totalFeedbacks > 0)
+                                                <div class="mt-3">
+                                                    <small class="text-muted">
+                                                        Min: {{ $minRating }}/5 | Max: {{ $maxRating }}/5
+                                                    </small>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -231,24 +239,29 @@
                                     <div class="card">
                                         <div class="card-body">
                                             <h6 class="card-title">Filter by Date Range</h6>
+
+                                            <!-- Filter form: reloads page with query params and anchors to #feedback -->
                                             <form id="feedbackFilterForm" class="form-inline">
                                                 <div class="form-group mr-2 mb-2">
                                                     <select name="filter_type" id="filter_type" class="form-control">
-                                                        <option value="date"
-                                                            {{ $filterType == 'date' ? 'selected' : '' }}>Specific Date
-                                                        </option>
-                                                        <option value="month"
-                                                            {{ $filterType == 'month' ? 'selected' : '' }}>Month</option>
-                                                        <option value="year"
-                                                            {{ $filterType == 'year' ? 'selected' : '' }}>Year</option>
+                                                        <option value="all" {{ $filterType == 'all' ? 'selected' : '' }}>All Time</option>
+                                                        <option value="date" {{ $filterType == 'date' ? 'selected' : '' }}>Specific Date</option>
+                                                        <option value="month" {{ $filterType == 'month' ? 'selected' : '' }}>Month</option>
+                                                        <option value="year" {{ $filterType == 'year' ? 'selected' : '' }}>Year</option>
+                                                        <option value="range" {{ $filterType == 'range' ? 'selected' : '' }}>Date Range</option>
                                                     </select>
                                                 </div>
-                                                <div class="form-group mr-2 mb-2">
-                                                    <input type="date" name="filter_date" id="filter_date"
+
+                                                <!-- Specific Date -->
+                                                <div class="form-group mr-2 mb-2 {{ $filterType != 'date' ? 'd-none' : '' }}" id="filter_date_div">
+                                                    <input type="date" name="filter_value" id="filter_date"
                                                         value="{{ $filterType == 'date' ? $filterValue : date('Y-m-d') }}"
-                                                        class="form-control {{ $filterType != 'date' ? 'd-none' : '' }}">
-                                                    <select name="filter_month" id="filter_month"
-                                                        class="form-control {{ $filterType != 'month' ? 'd-none' : '' }}">
+                                                        class="form-control">
+                                                </div>
+
+                                                <!-- Month -->
+                                                <div class="form-group mr-2 mb-2 {{ $filterType != 'month' ? 'd-none' : '' }}" id="filter_month_div">
+                                                    <select name="filter_value" id="filter_month" class="form-control">
                                                         @for ($m = 1; $m <= 12; $m++)
                                                             <option value="{{ $m }}"
                                                                 {{ $filterType == 'month' && $filterValue == $m ? 'selected' : '' }}>
@@ -256,8 +269,11 @@
                                                             </option>
                                                         @endfor
                                                     </select>
-                                                    <select name="filter_year" id="filter_year"
-                                                        class="form-control {{ $filterType != 'year' ? 'd-none' : '' }}">
+                                                </div>
+
+                                                <!-- Year -->
+                                                <div class="form-group mr-2 mb-2 {{ !in_array($filterType, ['month', 'year']) ? 'd-none' : '' }}" id="filter_year_div">
+                                                    <select name="filter_year" id="filter_year" class="form-control">
                                                         @for ($y = date('Y'); $y >= date('Y') - 5; $y--)
                                                             <option value="{{ $y }}"
                                                                 {{ ($filterType == 'year' && $filterValue == $y) || ($filterType == 'month' && $filterYear == $y) ? 'selected' : '' }}>
@@ -266,11 +282,24 @@
                                                         @endfor
                                                     </select>
                                                 </div>
+
+                                                <!-- Date Range -->
+                                                <div class="form-group mr-2 mb-2 {{ $filterType != 'range' ? 'd-none' : '' }}" id="filter_range_div">
+                                                    <div class="d-flex">
+                                                        <input type="date" name="start_date" id="filter_start_date"
+                                                            value="{{ $startDate ?? '' }}"
+                                                            class="form-control mr-1" placeholder="Start Date">
+                                                        <span class="align-self-center mx-1">to</span>
+                                                        <input type="date" name="end_date" id="filter_end_date"
+                                                            value="{{ $endDate ?? '' }}"
+                                                            class="form-control ml-1" placeholder="End Date">
+                                                    </div>
+                                                </div>
+
                                                 <button type="submit" class="btn btn-primary mb-2">
                                                     <i class="fas fa-filter"></i> Filter
                                                 </button>
-                                                <button type="button" id="resetFilter"
-                                                    class="btn btn-secondary mb-2 ml-1">
+                                                <button type="button" id="resetFilter" class="btn btn-secondary mb-2 ml-1">
                                                     <i class="fas fa-redo"></i> Reset
                                                 </button>
                                             </form>
@@ -279,22 +308,138 @@
                                 </div>
                             </div>
 
+                            <!-- Excel Report Generation Form -->
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="card border-success">
+                                        <div class="card-header bg-success text-white">
+                                            <h6 class="m-0 font-weight-bold">
+                                                <i class="fas fa-file-excel"></i> Generate Excel Report
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <form id="excelReportForm" action="{{ route('feedback.generateemployeereport') }}" method="POST">
+                                                @csrf
+                                                <input type="hidden" name="employee_code" value="{{ $employee->employee_code }}">
+
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label for="report_type" class="font-weight-bold">Report Type *</label>
+                                                            <select class="form-control" id="report_type" name="report_type" required>
+                                                                <option value="">Select Report Type</option>
+                                                                <option value="daily" {{ old('report_type') == 'daily' ? 'selected' : '' }}>Specific Date</option>
+                                                                <option value="monthly" {{ old('report_type') == 'monthly' ? 'selected' : '' }}>Monthly</option>
+                                                                <option value="yearly" {{ old('report_type') == 'yearly' ? 'selected' : '' }}>Yearly</option>
+                                                                <option value="range" {{ old('report_type') == 'range' ? 'selected' : '' }}>Date Range</option>
+                                                                <option value="all" {{ old('report_type') == 'all' ? 'selected' : '' }}>All Time</option>
+                                                            </select>
+                                                            @error('report_type')
+                                                                <span class="text-danger">{{ $message }}</span>
+                                                            @enderror
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-4">
+                                                        <div class="form-group" id="excel_start_date_group">
+                                                            <label for="excel_start_date" class="font-weight-bold">Start Date</label>
+                                                            <input type="date" class="form-control" id="excel_start_date" name="start_date"
+                                                                   value="{{ old('start_date', request()->get('start_date', $startDate ?? '')) }}">
+                                                            @error('start_date')
+                                                                <span class="text-danger">{{ $message }}</span>
+                                                            @enderror
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-4">
+                                                        <div class="form-group" id="excel_end_date_group" style="display: none;">
+                                                            <label for="excel_end_date" class="font-weight-bold">End Date</label>
+                                                            <input type="date" class="form-control" id="excel_end_date" name="end_date"
+                                                                   value="{{ old('end_date', request()->get('end_date', $endDate ?? '')) }}">
+                                                            @error('end_date')
+                                                                <span class="text-danger">{{ $message }}</span>
+                                                            @enderror
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <button type="submit" class="btn btn-success">
+                                                            <i class="fas fa-download"></i> Download Excel Report
+                                                        </button>
+                                                        <small class="text-muted ml-2">
+                                                            Report includes: All feedback data, statistics, and rating distribution chart
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Rating Distribution -->
+                            @if($totalFeedbacks > 0)
+                                <div class="row mb-4">
+                                    <div class="col-md-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="m-0 font-weight-bold text-primary">Rating Distribution</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-8">
+                                                        <div class="chart-container" style="position: relative; height:300px;">
+                                                            <canvas id="ratingPieChart"></canvas>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="rating-stats">
+                                                            <div class="d-flex align-items-center mb-3">
+                                                                <div class="rating-color-indicator bg-danger mr-2" style="width: 20px; height: 20px; border-radius: 50%;"></div>
+                                                                <div>
+                                                                    <strong>Low Ratings (≤ 2):</strong>
+                                                                    <span class="badge badge-danger ml-2">{{ $lowRatingsCount }}</span>
+                                                                    <small class="text-muted d-block">{{ $lowRatingsCount > 0 ? number_format(($lowRatingsCount/$totalFeedbacks)*100, 1) : 0 }}%</small>
+                                                                </div>
+                                                            </div>
+                                                            <div class="d-flex align-items-center mb-3">
+                                                                <div class="rating-color-indicator bg-primary mr-2" style="width: 20px; height: 20px; border-radius: 50%;"></div>
+                                                                <div>
+                                                                    <strong>Medium Ratings (3):</strong>
+                                                                    <span class="badge badge-primary ml-2">{{ $mediumRatingsCount }}</span>
+                                                                    <small class="text-muted d-block">{{ $mediumRatingsCount > 0 ? number_format(($mediumRatingsCount/$totalFeedbacks)*100, 1) : 0 }}%</small>
+                                                                </div>
+                                                            </div>
+                                                            <div class="d-flex align-items-center mb-3">
+                                                                <div class="rating-color-indicator bg-success mr-2" style="width: 20px; height: 20px; border-radius: 50%;"></div>
+                                                                <div>
+                                                                    <strong>High Ratings (≥ 4):</strong>
+                                                                    <span class="badge badge-success ml-2">{{ $highRatingsCount }}</span>
+                                                                    <small class="text-muted d-block">{{ $highRatingsCount > 0 ? number_format(($highRatingsCount/$totalFeedbacks)*100, 1) : 0 }}%</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
                             <!-- Feedback Table -->
                             <div class="card">
                                 <div class="card-header d-flex justify-content-between align-items-center">
                                     <h6 class="m-0 font-weight-bold text-primary">Feedback Records</h6>
                                     <div>
-                                        <span class="badge bg-info mr-2">Employee Code:
-                                            {{ $employee->employee_code }}</span>
-                                        <button id="generatePdf" class="btn btn-sm btn-danger">
-                                            <i class="fas fa-file-pdf"></i> Generate PDF Report
-                                        </button>
+                                        <span class="badge bg-info mr-2">Employee Code: {{ $employee->employee_code }}</span>
                                     </div>
                                 </div>
                                 <div class="card-body">
                                     <div class="table-responsive">
-                                        <table class="table table-bordered table-hover" id="feedbackTable" width="100%"
-                                            cellspacing="0">
+                                        <table class="table table-bordered table-hover" id="feedbackTable" width="100%" cellspacing="0">
                                             <thead class="thead-light">
                                                 <tr>
                                                     <th>#</th>
@@ -307,20 +452,22 @@
                                             </thead>
                                             <tbody>
                                                 @forelse($feedbacks as $feedback)
-                                                    <tr>
-                                                        <td>{{ $loop->iteration + ($feedbacks->currentPage() - 1) * $feedbacks->perPage() }}
-                                                        </td>
+                                                    <tr class="
+                                                        @if($feedback->rate <= 2) table-danger
+                                                        @elseif($feedback->rate >= 4) table-success
+                                                        @else table-primary
+                                                        @endif
+                                                    ">
+                                                        <td>{{ $loop->iteration + ($feedbacks->currentPage() - 1) * $feedbacks->perPage() }}</td>
                                                         <td>
                                                             <div class="d-flex align-items-center">
                                                                 <span class="mr-2">{{ $feedback->rate }}/5</span>
                                                                 <div>
                                                                     @for ($i = 1; $i <= 5; $i++)
                                                                         @if ($i <= $feedback->rate)
-                                                                            <i class="fas fa-star text-warning"
-                                                                                style="font-size: 0.8rem;"></i>
+                                                                            <i class="fas fa-star text-warning" style="font-size: 0.8rem;"></i>
                                                                         @else
-                                                                            <i class="far fa-star text-warning"
-                                                                                style="font-size: 0.8rem;"></i>
+                                                                            <i class="far fa-star text-warning" style="font-size: 0.8rem;"></i>
                                                                         @endif
                                                                     @endfor
                                                                 </div>
@@ -333,8 +480,7 @@
                                                     </tr>
                                                 @empty
                                                     <tr>
-                                                        <td colspan="6" class="text-center">No feedback records found
-                                                            for the selected period.</td>
+                                                        <td colspan="6" class="text-center">No feedback records found for the selected period.</td>
                                                     </tr>
                                                 @endforelse
                                             </tbody>
@@ -355,6 +501,7 @@
                                     @endif
                                 </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
@@ -412,6 +559,9 @@
     <script src="{{ asset('assets/vendor/chart.js/Chart.min.js') }}"></script>
 
     <script>
+        // ----------------------------
+        // Attendance chart helper code
+        // ----------------------------
         let ctxMorning = document.getElementById("attendanceChartMorning").getContext('2d');
         let ctxAfternoon = document.getElementById("attendanceChartAfternoon").getContext('2d');
         let chartMorning, chartAfternoon;
@@ -433,17 +583,11 @@
                 },
                 options: {
                     responsive: true,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
+                    plugins: { legend: { display: false } },
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
+                            ticks: { stepSize: 1 }
                         }
                     }
                 }
@@ -462,17 +606,11 @@
                 },
                 options: {
                     responsive: true,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
+                    plugins: { legend: { display: false } },
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
+                            ticks: { stepSize: 1 }
                         }
                     }
                 }
@@ -482,7 +620,7 @@
         // Initial chart
         renderCharts(@json($thisMonth['morning']), @json($thisMonth['afternoon']), "This Month");
 
-        // Button Events
+        // Attendance button events
         $("#btnThisMonth").on('click', function() {
             $(".btn-group button").removeClass("active");
             $(this).addClass("active");
@@ -539,132 +677,249 @@
             });
         });
 
-        // Feedback Analysis Scripts
-        @if ($isHR)
-            $(document).ready(function() {
-                // Date filter type change
-                $('#filter_type').change(function() {
-                    const type = $(this).val();
-                    $('#filter_date, #filter_month, #filter_year').addClass('d-none');
+        // ----------------------------
+        // Feedback filter + report JS
+        // ----------------------------
+        $(document).ready(function() {
+            // Activate feedback tab if URL contains #feedback or if filters present
+            function activateFeedbackTabIfNeeded() {
+                const hash = window.location.hash;
+                if (hash === '#feedback' || new URLSearchParams(window.location.search).has('filter_type')) {
+                    $('#employeeTab a[href="#feedback"]').tab('show');
+                }
+            }
+            activateFeedbackTabIfNeeded();
 
-                    if (type === 'date') {
-                        $('#filter_date').removeClass('d-none');
-                    } else if (type === 'month') {
-                        $('#filter_month').removeClass('d-none');
-                        $('#filter_year').removeClass('d-none');
-                    } else if (type === 'year') {
-                        $('#filter_year').removeClass('d-none');
-                    }
-                });
+            // Filter visibility controls
+            function updateFilterVisibility() {
+                const type = $('#filter_type').val();
+                $('#filter_date_div, #filter_month_div, #filter_year_div, #filter_range_div').addClass('d-none');
 
-                // Filter form submission
-                $('#feedbackFilterForm').on('submit', function(e) {
-                    e.preventDefault();
-                    const formData = $(this).serialize();
-                    const url = new URL(window.location.href);
+                if (type === 'date') {
+                    $('#filter_date_div').removeClass('d-none');
+                } else if (type === 'month') {
+                    $('#filter_month_div').removeClass('d-none');
+                    $('#filter_year_div').removeClass('d-none');
+                } else if (type === 'year') {
+                    $('#filter_year_div').removeClass('d-none');
+                } else if (type === 'range') {
+                    $('#filter_range_div').removeClass('d-none');
+                }
+            }
 
-                    // Update URL parameters
-                    const params = new URLSearchParams(formData);
-                    for (const [key, value] of params) {
-                        url.searchParams.set(key, value);
-                    }
+            updateFilterVisibility();
 
-                    // Remove page parameter when filtering
-                    url.searchParams.delete('page');
-
-                    // Reload page with new filters
-                    window.location.href = url.toString();
-                });
-
-                // Reset filter
-                $('#resetFilter').on('click', function() {
-                    const url = new URL(window.location.href);
-                    // Remove all feedback-related parameters
-                    url.searchParams.delete('filter_type');
-                    url.searchParams.delete('filter_date');
-                    url.searchParams.delete('filter_month');
-                    url.searchParams.delete('filter_year');
-                    url.searchParams.delete('page');
-                    window.location.href = url.toString();
-                });
-
-                // Generate PDF Report
-                $('#generatePdf').on('click', function() {
-                    const btn = $(this);
-                    const originalText = btn.html();
-
-                    btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Generating...');
-
-                    // Get current filter parameters
-                    const filterType = $('#filter_type').val();
-                    const filterValue = $('#filter_' + filterType).val();
-                    const filterYear = $('#filter_year').val();
-
-                    $.ajax({
-                        url: "{{ route('employees.feedback.pdf', $employee->id) }}",
-                        type: 'POST',
-                        data: {
-                            _token: "{{ csrf_token() }}",
-                            filter_type: filterType,
-                            filter_value: filterValue,
-                            filter_year: filterYear
-                        },
-                        xhrFields: {
-                            responseType: 'blob'
-                        },
-                        success: function(data, status, xhr) {
-                            // Check if it's actually a PDF
-                            const contentType = xhr.getResponseHeader('content-type');
-
-                            if (contentType === 'application/pdf') {
-                                // Create blob link and trigger download
-                                const blob = new Blob([data], {
-                                    type: 'application/pdf'
-                                });
-                                const url = window.URL.createObjectURL(blob);
-                                const a = document.createElement('a');
-                                a.href = url;
-                                a.download =
-                                    'feedback_report_{{ $employee->employee_code }}.pdf';
-                                document.body.appendChild(a);
-                                a.click();
-                                window.URL.revokeObjectURL(url);
-                                document.body.removeChild(a);
-                            } else {
-                                // Handle JSON error response
-                                const reader = new FileReader();
-                                reader.onload = function(e) {
-                                    try {
-                                        const errorResponse = JSON.parse(e.target.result);
-                                        alert('Error: ' + errorResponse.error);
-                                    } catch (parseError) {
-                                        alert(
-                                            'Unexpected error occurred while generating PDF');
-                                    }
-                                };
-                                reader.readAsText(data);
-                            }
-                        },
-                        error: function(xhr, status, error) {
-                            let errorMessage = 'Error generating PDF report';
-
-                            if (xhr.responseJSON && xhr.responseJSON.error) {
-                                errorMessage = xhr.responseJSON.error;
-                            } else if (xhr.status === 403) {
-                                errorMessage = 'Unauthorized access';
-                            } else if (xhr.status === 404) {
-                                errorMessage = 'No data found for selected period';
-                            }
-
-                            alert(errorMessage);
-                            console.error('PDF Generation Error:', error);
-                        },
-                        complete: function() {
-                            btn.prop('disabled', false).html(originalText);
-                        }
-                    });
-                });
+            $('#filter_type').change(function() {
+                updateFilterVisibility();
             });
-        @endif
+
+            // Feedback filter submission: update URL query params and reload anchored to #feedback
+            $('#feedbackFilterForm').on('submit', function(e) {
+                e.preventDefault();
+                const form = $(this);
+                const formArray = form.serializeArray();
+                const params = new URLSearchParams(window.location.search);
+
+                // Clear existing feedback-related params
+                ['filter_type','filter_value','filter_date','filter_month','filter_year','start_date','end_date'].forEach(p => params.delete(p));
+
+                // Add current form values
+                formArray.forEach(({name, value}) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        params.set(name, value);
+                    }
+                });
+
+                // Ensure we remove pagination param
+                params.delete('page');
+
+                // Build new URL and anchor to #feedback
+                const newUrl = `${window.location.pathname}?${params.toString()}#feedback`;
+                window.location.href = newUrl;
+            });
+
+            // Reset filter -> remove feedback params and reload to #feedback
+            $('#resetFilter').on('click', function() {
+                const url = new URL(window.location.href);
+                ['filter_type','filter_value','filter_date','filter_month','filter_year','start_date','end_date','page'].forEach(p => url.searchParams.delete(p));
+                // anchor to feedback
+                url.hash = 'feedback';
+                window.location.href = url.toString();
+            });
+
+            // Excel report form: keep form fields in sync with filter values for convenience
+            function syncReportFormWithFilters() {
+                // Map filter_type -> report_type suggestion
+                const ftype = $('#filter_type').val() || '{{ $filterType }}';
+                let suggestedReportType = 'all';
+                if (ftype === 'date') suggestedReportType = 'daily';
+                else if (ftype === 'month') suggestedReportType = 'monthly';
+                else if (ftype === 'year') suggestedReportType = 'yearly';
+                else if (ftype === 'range') suggestedReportType = 'range';
+                else suggestedReportType = 'all';
+
+                $('#report_type').val(suggestedReportType).trigger('change');
+
+                // set start/end inputs based on filters
+                if (ftype === 'date') {
+                    $('#excel_start_date').val($('#filter_date').val());
+                    $('#excel_end_date').val('');
+                } else if (ftype === 'month') {
+                    // if filter_month present, create a yyyy-mm-01 format to help exporter
+                    const month = $('#filter_month').val();
+                    const year = $('#filter_year').val();
+                    if (month && year) {
+                        const monthStr = month.toString().padStart(2, '0');
+                        $('#excel_start_date').val(`${year}-${monthStr}-01`);
+                    }
+                    $('#excel_end_date').val('');
+                } else if (ftype === 'year') {
+                    $('#excel_start_date').val($('#filter_year').val());
+                    $('#excel_end_date').val('');
+                } else if (ftype === 'range') {
+                    $('#excel_start_date').val($('#filter_start_date').val());
+                    $('#excel_end_date').val($('#filter_end_date').val());
+                } else {
+                    $('#excel_start_date').val('');
+                    $('#excel_end_date').val('');
+                }
+            }
+
+            // run sync on load
+            syncReportFormWithFilters();
+
+            // keep in sync when filters change
+            $('#filter_type, #filter_date, #filter_month, #filter_year, #filter_start_date, #filter_end_date').on('change', syncReportFormWithFilters);
+
+            // Excel form controls: show/hide start/end inputs based on selected report type
+            const reportTypeSelect = document.getElementById('report_type');
+            const startDateGroup = document.getElementById('excel_start_date_group');
+            const endDateGroup = document.getElementById('excel_end_date_group');
+            const startDateInput = document.getElementById('excel_start_date');
+            const endDateInput = document.getElementById('excel_end_date');
+
+            function updateExcelFormFields() {
+                const reportType = reportTypeSelect.value;
+
+                switch (reportType) {
+                    case 'daily':
+                        startDateGroup.style.display = 'block';
+                        endDateGroup.style.display = 'none';
+                        startDateGroup.querySelector('label').textContent = 'Specific Date';
+                        startDateInput.type = 'date';
+                        break;
+
+                    case 'monthly':
+                        startDateGroup.style.display = 'block';
+                        endDateGroup.style.display = 'none';
+                        startDateGroup.querySelector('label').textContent = 'Select Month (uses first day)';
+                        startDateInput.type = 'month';
+                        break;
+
+                    case 'yearly':
+                        startDateGroup.style.display = 'block';
+                        endDateGroup.style.display = 'none';
+                        startDateGroup.querySelector('label').textContent = 'Select Year';
+                        startDateInput.type = 'number';
+                        startDateInput.min = '2000';
+                        startDateInput.max = '2100';
+                        startDateInput.placeholder = 'YYYY';
+                        break;
+
+                    case 'range':
+                        startDateGroup.style.display = 'block';
+                        endDateGroup.style.display = 'block';
+                        startDateGroup.querySelector('label').textContent = 'Start Date';
+                        startDateInput.type = 'date';
+                        break;
+
+                    case 'all':
+                        startDateGroup.style.display = 'none';
+                        endDateGroup.style.display = 'none';
+                        break;
+
+                    default:
+                        startDateGroup.style.display = 'none';
+                        endDateGroup.style.display = 'none';
+                }
+            }
+
+            updateExcelFormFields();
+            reportTypeSelect.addEventListener('change', updateExcelFormFields);
+
+            // Excel form validation
+            document.getElementById('excelReportForm').addEventListener('submit', function(e) {
+                const reportType = reportTypeSelect.value;
+                const startDate = startDateInput.value;
+                const endDate = endDateInput.value;
+
+                if (reportType !== 'all') {
+                    if (!startDate) {
+                        e.preventDefault();
+                        alert('Please select a start date (or month/year depending on selected report type).');
+                        return;
+                    }
+
+                    if (reportType === 'range' && !endDate) {
+                        e.preventDefault();
+                        alert('Please select an end date for the range report.');
+                        return;
+                    }
+
+                    if (reportType === 'range' && startDate && endDate) {
+                        const start = new Date(startDate);
+                        const end = new Date(endDate);
+                        if (start > end) {
+                            e.preventDefault();
+                            alert('End date must be after start date.');
+                            return;
+                        }
+                    }
+                }
+            });
+        });
     </script>
+
+    @if($totalFeedbacks > 0)
+        <script>
+            // Single pie chart initialization (keeps code tidy and avoids duplicates)
+            (function() {
+                const ctx = document.getElementById('ratingPieChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Low Ratings (≤ 2)', 'Medium Ratings (3)', 'High Ratings (≥ 4)'],
+                        datasets: [{
+                            data: [
+                                {{ $lowRatingsCount ?? 0 }},
+                                {{ $mediumRatingsCount ?? 0 }},
+                                {{ $highRatingsCount ?? 0 }}
+                            ],
+                            backgroundColor: ['#E74C3C', '#3498DB', '#27AE60'],
+                            borderColor: ['#C0392B', '#2980B9', '#229954'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = {{ $totalFeedbacks }};
+                                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                        return `${label}: ${value} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            })();
+        </script>
+    @endif
 @endpush

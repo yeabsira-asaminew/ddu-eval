@@ -10,11 +10,11 @@ class Department extends Model
     use HasFactory;
 
     protected $fillable = ['name', 'description'];
-
+// Relationship to Employees
     public function employees()
-{
-    return $this->hasMany(Employee::class);
-}
+    {
+        return $this->hasMany(Employee::class, 'department_id');
+    }
 
     public function notifications()
     {

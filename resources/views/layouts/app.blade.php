@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>@yield('title') | DDUDCB</title>
+    <title>@yield('title') | DDU Evaluation</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta content="Yeabsira A." name="Developer" />
     <link rel="shortcut icon" href="{{ asset('assets/favicon/favicon.ico') }}">
@@ -126,6 +126,13 @@
     <script src="{{ asset('assets/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
     <script src="{{ asset('assets/js/sb-admin-2.min.js') }}"></script>
 
+   
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Sortable JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+    
+    
     @stack('scripts')
 </body>
 

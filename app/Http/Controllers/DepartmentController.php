@@ -9,7 +9,7 @@ class DepartmentController extends Controller
 {
     public function index()
     {
-        $departments = Department::latest()->paginate(10);
+        $departments = Department::withCount('employees')->latest()->paginate(10);
         return view('departments.index', compact('departments'));
     }
 
@@ -48,9 +48,32 @@ class DepartmentController extends Controller
         return redirect()->route('departments.index')
             ->with('success', 'Department updated successfully.');
     }
+    /*
+    public function destroy(Department $department)
+    {
+        // Check if department has employees before deleting
+        if ($department->employees()->count() > 0) {
+            return redirect()->route('departments.index')
+                ->with('error', 'Cannot delete department. It has employees assigned to it.');
+        }
+
+        $department->delete();
+
+        return redirect()->route('departments.index')
+            ->with('success', 'Department deleted successfully.');
+    }
+        */
 
     public function destroy(Department $department)
     {
+        $employeeCount = $department->employees()->count();
+
+        if ($employeeCount > 0) {
+            // Option 1: Prevent deletion if employees exist
+            return redirect()->route('departments.index')
+                ->with('error', "Cannot delete department. It has {$employeeCount} employees assigned to it. Please reassign or delete the employees first.");
+        }
+
         $department->delete();
 
         return redirect()->route('departments.index')

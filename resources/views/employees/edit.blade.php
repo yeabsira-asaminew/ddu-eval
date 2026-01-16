@@ -175,17 +175,23 @@
 
                         <div class="col-md-4">
                             <div class="form-group mb-3">
-                                <label for="position" class="form-label fw-semibold text-dark small">Position</label>
+                                <label for="position_id" class="form-label fw-semibold text-dark small">Positions <span class="text-danger">*</span></label>
                                 <div class="input-group input-group-sm">
                                     <span class="input-group-text bg-light rounded-0 rounded-start">
-                                        <i class="fas fa-envelope text-primary fa-xs"></i>
+                                        <i class="fas fa-building text-primary fa-xs"></i>
                                     </span>
-                                    <input type="position" class="form-control form-control-sm @error('position') is-invalid @enderror"
-                                        id="position" name="position"
-                                        value="{{ old('position', $employee->position) }}"
-                                        placeholder="position">
+                                    <select class="form-control form-control-sm @error('position_id') is-invalid @enderror"
+                                        id="position_id" name="position_id" required>
+                                        <option value="">Select Position</option>
+                                        @foreach ($positions as $pos)
+                                            <option value="{{ $pos->id }}"
+                                                {{ old('position_id', $employee->position_id ?? '') == $pos->id ? 'selected' : '' }}>
+                                                {{ $pos->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </div>
-                                @error('position') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                @error('position_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
 
